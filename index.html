@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gradient Studio — Color Collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06080f;
+    --surface: #0c1018;
+    --border: rgba(255,255,255,0.06);
+    --text-dim: #2e4560;
+    --text-mid: #4a6a8a;
+    --text: #8ab0cc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── Noise overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, rgba(20, 100, 200, 0.15) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 20% 80%, rgba(20, 204, 204, 0.06) 0%, transparent 50%),
+      radial-gradient(ellipse 40% 30% at 80% 70%, rgba(45, 26, 153, 0.08) 0%, transparent 50%);
+    animation: heroShift 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes heroShift {
+    0%   { opacity: 0.8; transform: scale(1); }
+    100% { opacity: 1;   transform: scale(1.05); }
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease both;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(52px, 10vw, 120px);
+    font-weight: 800;
+    line-height: 0.92;
+    text-align: center;
+    background: linear-gradient(135deg, #b3d4ff 0%, #60aaff 30%, #14cccc 60%, #14cc99 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    z-index: 2;
+    animation: fadeUp 0.8s 0.1s ease both;
+    margin-bottom: 20px;
+  }
+
+  .hero-sub {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    animation: fadeUp 0.8s 0.2s ease both;
+    position: relative;
+    z-index: 2;
+    margin-bottom: 60px;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+    animation: fadeUp 1s 0.6s ease both;
+  }
+
+  .scroll-hint span {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--text-dim), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50%       { opacity: 1;   transform: scaleY(1.2); }
+  }
+
+  /* ── Main layout ── */
+  .main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 0 24px 120px;
+  }
+
+  /* ── Section header ── */
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 40px;
+    padding-top: 80px;
+  }
+
+  .section-num {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--text-dim);
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-mid);
+  }
+
+  /* ── Gradient cards ── */
+  .gradient-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .g-card {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .g-card:hover {
+    transform: translateY(-3px) scale(1.002);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  .g-strip {
+    height: 80px;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+    transition: height 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .g-card:hover .g-strip { height: 120px; }
+
+  .g-strip::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(255,255,255,0.07) 0%, transparent 40%, rgba(0,0,0,0.2) 100%);
+  }
+
+  /* Copy button appears on hover */
+  .g-strip-inner {
+    position: relative;
+    height: 100%;
+    width: 100%;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.55);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    padding: 8px 18px;
+    border-radius: 30px;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    z-index: 10;
+    backdrop-filter: blur(8px);
+    text-transform: uppercase;
+  }
+
+  .g-card:hover .copy-btn { opacity: 1; }
+
+  .copy-btn:active { transform: translate(-50%, -50%) scale(0.95); }
+
+  .g-info {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .g-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: #c8dff0;
+    white-space: nowrap;
+  }
+
+  .g-stops {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.08em;
+    text-align: right;
+    line-height: 1.7;
+  }
+
+  .g-tag {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text-mid);
+    white-space: nowrap;
+  }
+
+  /* ── The 10 gradients ── */
+  .grad-01 { background: linear-gradient(90deg, #1a4d99, #1a7fbf, #19a6b3, #14cccc, #14cc99, #19a6b3, #2d1a99); }
+  .grad-02 { background: linear-gradient(90deg, #ff0080, #ff4d6d, #ff6b35, #ffb347, #ffe066, #ffb347, #ff0080); }
+  .grad-03 { background: linear-gradient(90deg, #0f0c29, #302b63, #7b2ff7, #b44aff, #e040fb, #b44aff, #0f0c29); }
+  .grad-04 { background: linear-gradient(90deg, #003300, #006600, #00cc44, #39ff14, #00ffaa, #00cc44, #003300); }
+  .grad-05 { background: linear-gradient(90deg, #1a0000, #660033, #cc0044, #ff4488, #ff99cc, #ff4488, #1a0000); }
+  .grad-06 { background: linear-gradient(90deg, #001a33, #003366, #0066cc, #00aaff, #66d9ff, #ffffff, #66d9ff, #003366); }
+  .grad-07 { background: linear-gradient(90deg, #1a1200, #4d3800, #ccaa00, #ffcc00, #ffe566, #ffcc00, #1a1200); }
+  .grad-08 { background: linear-gradient(90deg, #0d0d0d, #1a1a2e, #0f3460, #533483, #e94560, #533483, #0f3460); }
+  .grad-09 { background: linear-gradient(90deg, #004d40, #00796b, #26a69a, #80cbc4, #e0f2f1, #80cbc4, #004d40); }
+  .grad-10 { background: linear-gradient(90deg, #ff6600, #cc0000, #660066, #330099, #0000cc, #006666, #009966); }
+
+  /* ── Stagger ── */
+  .g-card:nth-child(1)  { animation-delay: 0.05s; }
+  .g-card:nth-child(2)  { animation-delay: 0.10s; }
+  .g-card:nth-child(3)  { animation-delay: 0.15s; }
+  .g-card:nth-child(4)  { animation-delay: 0.20s; }
+  .g-card:nth-child(5)  { animation-delay: 0.25s; }
+  .g-card:nth-child(6)  { animation-delay: 0.30s; }
+  .g-card:nth-child(7)  { animation-delay: 0.35s; }
+  .g-card:nth-child(8)  { animation-delay: 0.40s; }
+  .g-card:nth-child(9)  { animation-delay: 0.45s; }
+  .g-card:nth-child(10) { animation-delay: 0.50s; }
+
+  /* ── Palette chips row ── */
+  .chips-row {
+    display: flex;
+    gap: 6px;
+    padding: 0 20px 16px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.1);
+    transition: transform 0.2s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .chip:hover { transform: scale(1.3); }
+
+  /* ── Footer ── */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 24px;
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-left {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #60aaff, #14cccc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .footer-right {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: rgba(20,204,204,0.12);
+    border: 1px solid rgba(20,204,204,0.3);
+    color: #14cccc;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    padding: 12px 24px;
+    border-radius: 30px;
+    backdrop-filter: blur(12px);
+    z-index: 9999;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease;
+    opacity: 0;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .g-info { flex-wrap: wrap; }
+    .g-stops { text-align: left; }
+    .footer { flex-direction: column; gap: 12px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <p class="eyebrow">Gradient Studio · 2025</p>
+  <h1 class="hero-title">GRADIENT<br>COLLECTION</h1>
+  <p class="hero-sub">10 handcrafted color journeys</p>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- Main content -->
+<main class="main">
+
+  <div class="section-head">
+    <span class="section-num">001</span>
+    <div class="section-line"></div>
+    <span class="section-label">All Gradients</span>
+  </div>
+
+  <div class="gradient-list">
+
+    <!-- 01 -->
+    <div class="g-card">
+      <div class="g-strip">
+        <div class="g-strip-inner grad-01">
+          <button class="copy-btn" onclick="copyCss('linear-gradient(90deg, #1a4d99, #1a7fbf, #19a6b3, #14cccc, #14cc99, #19a6b3, #2d1a99)')">Copy CSS</button>
+        </div>
+      </div>
+      <div class="chips-row">
+        <div class="chip" style="background:#1a4d99" title="#1a4d99"></div>
+        <div class="chip" style="background:#1a7fbf" title="#1a7fbf"></div>
+        <div class="chip" style="background:#19a6b3" title="#19a6b3"></div>
+        <div class="chip" style="background:#14cccc" title="#14cccc"></div>
+        <div class="chip" style="background:#14cc99" title="#14cc99"></div>
+        <div class="chip" style="background:#2d1a99" title="#2d1a99"></div>
+      </div>
+      <div class="g-info">
+        <span class="g-name">Aurora Shader</span>
+        <span class="g-stops">#1A4D99 · #14CCCC · #14CC99 · #2D1A99</span>
+        <span class="g-tag">Cool</span>
+      </div>
+    </div>
+
+    <!-- 02 -->
+    <div class="g-card">
+      <div class="g-strip">
+        <div class="g-strip-inner grad-02">
+          <button class="copy-btn" onclick="copyCss('linear-gradient(90deg, #ff0080, #ff4d6d, #ff6b35, #ffb347, #ffe066, #ffb347, #ff0080)')">Copy CSS</button>
+        </div>
+      </div>
+      <div class="chips-row">
+        <div class="chip" style="background:#ff0080" title="#ff0080"></div>
+        <div class="chip" style="background:#ff4d6d" title="#ff4d6d"></div>
+        <div class="chip" style="background:#ff6b35" title="#ff6b35"></div>
+        <div class="chip" style="background:#ffb347" title="#ffb347"></div>
+        <div class="chip" style="background:#ffe066" title="#ffe066"></div>
+      </div>
+      <div class="g-info">
+        <span class="g-name">Neon Sunset</span>
+        <span class="g-stops">#FF0080 · #FF6B35 · #FFB347 · #FFE066</span>
+        <span class="g-tag">Warm</span>
+      </div>
+    </div>
+
+    <!-- 03 -->
+    <div class="g-card">
+      <div class="g-strip">
+        <div class="g-strip-inner grad-03">
+          <button class="copy-btn" onclick="copyCss('linear-gradient(90deg, #0f0c29, #7b2ff7, #e040fb, #b44aff, #0f0c29)')">Copy CSS</button>
+        </div>
+      </div>
+      <div class="chips-row">
+        <div class="chip" style="background:#0f0c29" title="#0f0c29"></div>
+        <div class="chip" style="background:#302b63" title="#302b63"></div>
+        <div class="chip" style="background:#7b2ff7" title="#7b2ff7"></div>
+        <div class="chip" style="background:#b44aff" title="#b44aff"></div>
+        <div class="chip" style="background:#e040fb" title="#e040fb"></div>
+      </div>
+      <div class="g-info">
+        <span class="g-name">Cosmic Violet</span>
+        <span class="g-stops">#0F0C29 · #7B2FF7 · #E040FB · #B44AFF</span>
+        <span class="g-tag">Cosmic</span>
+      </div>
+    </div>
+
+    <!-- 04 -->
+    <div class="g-card">
+      <div class="g-strip">
+        <div class="g-strip-inner grad-04">
+          <button class="copy-btn" onclick="copyCss('linear-gradient(90deg, #003300, #00cc44, #39ff14, #00ffaa, #003300)')">Copy CSS</button>
+        </div>
+      </div>
+      <div class="chips-row">
+        <div class="chip" style="background:#003300" title="#003300"></div>
+        <div class="chip" style="background:#006600" title="#006600"></div>
+        <div class="chip" style="background:#00cc44" title="#00cc44"></div>
+        <div class="chip" style="background:#39ff14" title="#39ff14"></div>
+        <div class="chip" style="background:#00ffaa" title="#00ffaa"></div>
+      </div>
+      <div class="g-info">
+        <span class="g-name">Toxic Neon</span>
+        <span class="g-stops">#003300 · #00CC44 · #39FF14 · #00FFAA</span>
+        <span class="g-tag">Electric</span>
+      </div>
+    </div>
+
+    <!-- 05 -->
+    <div class="g-card">
+      <div class="g-strip">
+        <div class="g-strip-inner grad-05">
+          <button class="copy-btn" onclick="copyCss('linear-gradient(90deg, #1a0000, #cc0044, #ff4488, #ff99cc, #ff4488, #1a0000)')">Copy CSS</button>
+        </div>
+      </div>
+      <div class="chips-row">
+        <div class="chip" style="background:#1a0000" title="#1a0000"></div>
+        <div class="chip" style="background:#660033" title="#660033"></div>
+        <div class="chip" style="background:#cc0044" title="#cc0044"></div>
+        <div class="chip" style="background:#ff4488" title="#ff4488"></div>
+        <div class="chip" style="background:#ff99cc" title="#ff99cc"></div>
+      </div>
+      <div class="g-info">
+        <span class="g-name">Crimson Glow</span>
+        <span class="g-stops">#1A0000 · #CC0044 · #FF4488 · #FF99CC</span>
+        <span class="g-tag">Intense</span>
+      </div>
+    </div>
+
+    <!-- 06 -->
+    <div class="g-card">
+      <div class="g-strip">
+        <div class="g-strip-inner grad-06">
+          <button class="copy-btn" onclick="copyCss('linear-gradient(90deg, #001a33, #0066cc, #00aaff, #66d9ff, #ffffff, #66d9ff, #001a33)')">Copy CSS</button>
+        </div>
+      </div>
+      <div class="chips-row">
+        <div class="chip" style="background:#001a33" title="#001a33"></div>
+        <div class="chip" style="background:#003366" title="#003366"></div>
+        <div class="chip" style="background:#0066cc" title="#0066cc"></div>
+        <div class="chip" style="background:#00aaff" title="#00aaff"></div>
+        <div class="chip" style="background:#66d9ff" title="#66d9ff"></div>
+        <div class="chip" style="background:#ffffff" title="#ffffff"></div>
+      </div>
+      <div class="g-info">
+        <span class="g-name">Arctic Ice</span>
+        <span class="g-stops">#001A33 · #0066CC · #00AAFF · #FFFFFF</span>
+        <span class="g-tag">Pure</span>
+      </div>
+    </div>
+
+    <!-- 07 -->
+    <div class="g-card">
+      <div class="g-strip">
+        <div class="g-strip-inner grad-07">
+          <button class="copy-btn" onclick="copyCss('linear-gradient(90deg, #1a1200, #ccaa00, #ffcc00, #ffe566, #ffcc00, #1a1200)')">Copy CSS</button>
+        </div>
+      </div>
+      <div class="chips-row">
+        <div class="chip" style="background:#1a1200" title="#1a1200"></div>
+        <div class="chip" style="background:#4d3800" title="#4d3800"></div>
+        <div class="chip" style="background:#ccaa00" title="#ccaa00"></div>
+        <div class="chip" style="background:#ffcc00" title="#ffcc00"></div>
+        <div class="chip" style="background:#ffe566" title="#ffe566"></div>
+      </div>
+      <div class="g-info">
+        <span class="g-name">Solar Gold</span>
+        <span class="g-stops">#1A1200 · #CCAA00 · #FFCC00 · #FFE566</span>
+        <span class="g-tag">Luxe</span>
+      </div>
+    </div>
+
+    <!-- 08 -->
+    <div class="g-card">
+      <div class="g-strip">
+        <div class="g-strip-inner grad-08">
+          <button class="copy-btn" onclick="copyCss('linear-gradient(90deg, #0d0d0d, #0f3460, #533483, #e94560, #533483, #0f3460)')">Copy CSS</button>
+        </div>
+      </div>
+      <div class="chips-row">
+        <div class="chip" style="background:#0d0d0d" title="#0d0d0d"></div>
+        <div class="chip" style="background:#1a1a2e" title="#1a1a2e"></div>
+        <div class="chip" style="background:#0f3460" title="#0f3460"></div>
+        <div class="chip" style="background:#533483" title="#533483"></div>
+        <div class="chip" style="background:#e94560" title="#e94560"></div>
+      </div>
+      <div class="g-info">
+        <span class="g-name">Cyberpunk Night</span>
+        <span class="g-stops">#0D0D0D · #0F3460 · #533483 · #E94560</span>
+        <span class="g-tag">Dark</span>
+      </div>
+    </div>
+
+    <!-- 09 -->
+    <div class="g-card">
+      <div class="g-strip">
+        <div class="g-strip-inner grad-09">
+          <button class="copy-btn" onclick="copyCss('linear-gradient(90deg, #004d40, #26a69a, #80cbc4, #e0f2f1, #80cbc4, #004d40)')">Copy CSS</button>
+        </div>
+      </div>
+      <div class="chips-row">
+        <div class="chip" style="background:#004d40" title="#004d40"></div>
+        <div class="chip" style="background:#00796b" title="#00796b"></div>
+        <div class="chip" style="background:#26a69a" title="#26a69a"></div>
+        <div class="chip" style="background:#80cbc4" title="#80cbc4"></div>
+        <div class="chip" style="background:#e0f2f1" title="#e0f2f1"></div>
+      </div>
+      <div class="g-info">
+        <span class="g-name">Deep Ocean</span>
+        <span class="g-stops">#004D40 · #26A69A · #80CBC4 · #E0F2F1</span>
+        <span class="g-tag">Calm</span>
+      </div>
+    </div>
+
+    <!-- 10 -->
+    <div class="g-card">
+      <div class="g-strip">
+        <div class="g-strip-inner grad-10">
+          <button class="copy-btn" onclick="copyCss('linear-gradient(90deg, #ff6600, #cc0000, #660066, #330099, #0000cc, #006666, #009966)')">Copy CSS</button>
+        </div>
+      </div>
+      <div class="chips-row">
+        <div class="chip" style="background:#ff6600" title="#ff6600"></div>
+        <div class="chip" style="background:#cc0000" title="#cc0000"></div>
+        <div class="chip" style="background:#660066" title="#660066"></div>
+        <div class="chip" style="background:#330099" title="#330099"></div>
+        <div class="chip" style="background:#0000cc" title="#0000cc"></div>
+        <div class="chip" style="background:#006666" title="#006666"></div>
+        <div class="chip" style="background:#009966" title="#009966"></div>
+      </div>
+      <div class="g-info">
+        <span class="g-name">Full Spectrum</span>
+        <span class="g-stops">#FF6600 · #CC0000 · #330099 · #009966</span>
+        <span class="g-tag">Vivid</span>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer-left">GRADIENT STUDIO</div>
+  <div class="footer-right">10 gradients · CSS ready · 2025</div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast">CSS Copied ✓</div>
+
+<script>
+  function copyCss(css) {
+    navigator.clipboard.writeText('background: ' + css + ';').then(() => {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    });
+  }
+
+  // Chip tooltip on click copy
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const hex = chip.getAttribute('title');
+      navigator.clipboard.writeText(hex).then(() => {
+        const t = document.getElementById('toast');
+        t.textContent = hex + ' Copied ✓';
+        t.classList.add('show');
+        setTimeout(() => { t.classList.remove('show'); t.textContent = 'CSS Copied ✓'; }, 2000);
+      });
+    });
+  });
+
+  // Intersection observer for scroll animations
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.style.animationPlayState = 'running';
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.g-card').forEach(card => {
+    card.style.animationPlayState = 'paused';
+    observer.observe(card);
+  });
+</script>
+</body>
+</html>
